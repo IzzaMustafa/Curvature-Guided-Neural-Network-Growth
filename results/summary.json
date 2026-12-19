@@ -1,0 +1,58 @@
+{
+  "seeds": [
+    {
+      "seed": 17,
+      "baseline": {
+        "loss": 1.7969080078125,
+        "accuracy": 0.5475,
+        "best_val_accuracy": 0.5494
+      },
+      "growth": {
+        "loss": 1.56617158203125,
+        "accuracy": 0.5632,
+        "best_val_accuracy": 0.5766
+      },
+      "growth_minus_baseline_percentage_points": 1.5700000000000047
+    },
+    {
+      "seed": 23,
+      "baseline": {
+        "loss": 1.6376876953125,
+        "accuracy": 0.5421,
+        "best_val_accuracy": 0.5542
+      },
+      "growth": {
+        "loss": 1.51405185546875,
+        "accuracy": 0.5635,
+        "best_val_accuracy": 0.5806
+      },
+      "growth_minus_baseline_percentage_points": 2.1399999999999975
+    },
+    {
+      "seed": 42,
+      "baseline": {
+        "loss": 1.670833203125,
+        "accuracy": 0.5486,
+        "best_val_accuracy": 0.5642
+      },
+      "growth": {
+        "loss": 1.41936162109375,
+        "accuracy": 0.5595,
+        "best_val_accuracy": 0.5728
+      },
+      "growth_minus_baseline_percentage_points": 1.090000000000002
+    }
+  ],
+  "mean_growth_minus_baseline_percentage_points": 1.6000000000000014,
+  "std_growth_minus_baseline_percentage_points": 0.5256424640380545,
+  "growth_policy": {
+    "epochs_1_to_75_max_layer_gap": 2,
+    "epochs_76_onward_max_layer_gap": 3,
+    "min_layer_gap": 2,
+    "edge_cap_per_event": 2000,
+    "new_init_scale": 0.01,
+    "new_lr_multiplier": 10.0,
+    "new_lr_ramp_epochs": 10
+  },
+  "determinism_note": "CUDA scatter-add used by injected edges may be nondeterministic."
+}

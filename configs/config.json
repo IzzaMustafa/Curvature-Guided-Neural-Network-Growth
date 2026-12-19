@@ -1,0 +1,24 @@
+{
+  "data_dir": "./data",
+  "out_dir": "./runs/mlp_cifar10_comparison",
+  "epochs": 100,
+  "batch_size": 256,
+  "workers": 4,
+  "seeds": [
+    17,
+    23,
+    42
+  ],
+  "val_fraction": 0.1,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "plateau_patience": 5,
+  "max_new_edges": 2000,
+  "new_init_scale": 0.01,
+  "new_lr_mult": 10.0,
+  "new_lr_ramp_epochs": 10,
+  "curv_samples": 16,
+  "curv_batches": 2,
+  "curv_probes": 2,
+  "resume": false
+}
