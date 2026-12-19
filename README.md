@@ -1,83 +1,76 @@
 # Curvature-Guided Neural Network Growth
 
-## Overview
+A PyTorch-based research project exploring whether neural networks can improve their learning capacity through curvature-guided connection growth and weight pruning.
 
-This project investigates curvature-guided neural network growth using a Multi-Layer Perceptron (MLP) trained on the CIFAR-10 dataset.
+The project implements a method for adding new neuron-to-neuron connections to an existing neural network using curvature information, and evaluates it through CIFAR-10 experiments.
 
-The main objective is to evaluate whether adding learnable skip connections between non-adjacent layers, guided by weight curvature, can improve model performance compared with a baseline network.
+## Team Members
 
-The project also explores pruning and growth combinations through additional experiments.
+- Izza Mustafa
+- Ayesha Siddiqa
+- Muhammad Awais
+- Saifullah Umar
 
-## Project Objectives
+## Project Overview
 
-- Implement curvature-guided connections between neurons in different layers.
-- Compare a baseline MLP with a curvature-guided growth model.
-- Evaluate performance using multiple random seeds.
-- Investigate the effects of combining network pruning and growth.
-- Document experimental settings and results.
+Traditional neural networks use a fixed architecture during training. This project explores a more flexible approach in which new connections can be introduced between neurons in different layers.
 
-## Methodology
+The implemented curvature-guided growth method:
 
-### 1. Baseline vs. Curvature-Guided Growth
+- Estimates weight curvature using a Hutchinson-based Hessian diagonal estimator.
+- Identifies eligible connections between different layers.
+- Adds learnable neuron-to-neuron connections.
+- Initializes new connections using Kaiming initialization.
+- Registers new connection weights with the optimizer so they can be trained through backpropagation.
 
-Two models are compared:
+The project also investigates how pruning existing weights, followed by connection growth, affects model performance.
 
-- **Baseline:** A standard MLP without additional growth connections.
-- **Growth Model:** An MLP that adds learnable skip connections using curvature-guided selection.
+## Experiments
 
-Both models use matched initializations and train/validation splits for a fair comparison.
+Experiments are conducted using a fully connected Multi-Layer Perceptron (MLP) on the CIFAR-10 dataset.
 
-### 2. Curvature-Guided Growth
+The experimental configurations investigate:
 
-The `CurvatureGrowth` implementation:
+- **Dense baseline:** A network trained without pruning or additional connections.
+- **Growth-only:** Additional connections introduced without pruning.
+- **Pruning-only / pruning with growth:** Different pruning levels combined with different connection-growth strategies.
+- **Random-growth controls:** Randomly selected connections used as a comparison against curvature-guided growth.
 
-- Estimates weight curvature using Hessian-vector products.
-- Identifies suitable connections between non-adjacent layers.
-- Adds new learnable connections to the network.
-- Initializes new connection weights and registers them with the optimizer.
+The experiments vary pruning targets, layer-gap strategies, and random seeds.
 
-The implementation uses forward hooks to add connections without structurally modifying the original model.
-
-### 3. Pruning and Growth Experiments
-
-An additional notebook investigates different pruning and growth configurations.
-
-It compares dense training, growth-only configurations, pruning-only configurations, and combinations of pruning with growth.
-
-## Experimental Setup
+### Experimental Setup
 
 | Setting | Value |
 |---|---|
 | Dataset | CIFAR-10 |
-| Model | Multi-Layer Perceptron (MLP) |
-| Epochs | 100 |
-| Batch size | 256 |
-| Learning rate | 0.001 |
-| Weight decay | 0.0001 |
+| Model | Fully Connected MLP |
+| Training epochs | 100 |
 | Random seeds | 17, 23, 42 |
-| Validation fraction | 10% |
-| Maximum new edges | 2,000 |
+| Pruning targets | 30%, 50%, 70% |
+| Growth strategies | Curvature-guided and random |
+| Evaluation | Validation and held-out test accuracy |
+| Configurations | 60 |
+| Total runs | 180 |
 
-The baseline and growth models use matched random seeds to support a fair comparison.
+Each configuration is evaluated across three random seeds.
 
 ## Results
 
-### Baseline vs. Growth Model
+The experiments show that some pruning and growth configurations achieve higher test accuracy than the dense baseline.
 
-The following results summarize the experiments across three random seeds.
+Selected results from the experiment summary:
 
-| Seed | Baseline Accuracy | Growth Accuracy | Improvement |
-|---|---:|---:|---:|
-| 17 | 54.75% | 56.32% | +1.57 pp |
-| 23 | 54.21% | 56.35% | +2.14 pp |
-| 42 | 54.86% | 55.95% | +1.09 pp |
-| **Mean improvement** | | | **+1.60 pp** |
+| Method | Mean Test Accuracy | Difference vs. Dense |
+|---|---:|---:|
+| Dense baseline | 59.47% | — |
+| Best curvature-guided configuration (`prune70_exactL3`) | 62.67% | +3.20 pp |
+| Best random-control configuration (`random_prune70_upToL5`) | 63.10% | +3.63 pp |
 
-The growth model achieved an average accuracy improvement of **1.60 percentage points** across the three seeds.
+*pp = percentage points.*
 
-These results indicate an improvement in the reported experiments; further experiments would be needed to establish how consistently the approach generalizes.
+These results suggest that combining pruning and connection growth can be beneficial in the tested configurations. However, random-growth controls also achieve strong results, so the current experiments do not establish that curvature-guided growth consistently outperforms random growth.
 
-Detailed results are available in `results/summary.json`.
+**Experimental consideration:** Some random-control runs used a different batch size from other configurations. This limits the fairness of direct comparisons and should be considered when interpreting the results.
 
 ## Installation
 
@@ -88,36 +81,25 @@ git clone <repository-url>
 cd curvature-guided-neural-network-growth
 ```
 
-Install the required dependencies:
+Install the dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Running the Project
+For GPU acceleration, install a PyTorch build compatible with your CUDA environment.
 
-### Baseline vs. Growth Experiment
+## Running the Experiments
 
-Run the training script from the repository root:
+Run the CIFAR-10 ablation script from the project root:
 
 ```bash
-python src/train_mlp_cifar10.py
+python src/train_cifar10_ablation.py
 ```
 
-The CIFAR-10 dataset will be downloaded or accessed through the configured data directory. Training outputs are saved in the configured output directory.
+The script uses CIFAR-10 and may download the dataset if it is not already available.
 
-### Notebooks
-
-Open the notebooks in Jupyter Notebook or Google Colab.
-
-The `ann-pbl-shortened-grid-search.ipynb` notebook was configured for Kaggle paths. If running it outside Kaggle, update its dataset and output paths accordingly.
-
-## Limitations
-
-- Experiments are conducted on CIFAR-10 using an MLP architecture.
-- Results are based on three random seeds for the baseline-versus-growth comparison.
-- CUDA scatter-add operations may introduce some nondeterminism.
-- Results from the pruning and growth experiments depend on the configurations and runs completed.
+Training outputs, checkpoints, and generated experiment files are stored in the configured output directory. The committed JSON files in `results/` contain the experiment records and aggregate summary.
 
 ## Technologies Used
 
@@ -125,5 +107,9 @@ The `ann-pbl-shortened-grid-search.ipynb` notebook was configured for Kaggle pat
 - PyTorch
 - Torchvision
 - NumPy
-- Pandas
 - Jupyter Notebook
+- CIFAR-10
+
+## Project Goal
+
+The main goal is to investigate how curvature-guided neural network growth, combined with pruning, influences learning performance compared with dense networks and random-growth controls.
