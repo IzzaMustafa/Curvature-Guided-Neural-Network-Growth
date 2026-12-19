@@ -395,6 +395,7 @@ class CurvatureGrowth:
         seed: int = 0,
         max_new_edges: Optional[int] = None,
         max_layer_gap: Optional[int] = None,
+        exact_layer_gap: Optional[int] = None,
     ):
         if criterion is None and loss_fn is None:
             raise ValueError("provide `criterion` or `loss_fn`")
@@ -406,11 +407,14 @@ class CurvatureGrowth:
             raise ValueError("max_new_edges must be >= 1 or None")
         if max_layer_gap is not None and max_layer_gap < min_layer_gap:
             raise ValueError("max_layer_gap must be >= min_layer_gap")
+        if exact_layer_gap is not None and exact_layer_gap < min_layer_gap:
+            raise ValueError("exact_layer_gap must be >= min_layer_gap")
         self.model = model
         self.criterion, self.loss_fn = criterion, loss_fn
         self.every, self.max_events = int(every), max_events
         self.max_new_edges = max_new_edges
         self.max_layer_gap = max_layer_gap
+        self.exact_layer_gap = exact_layer_gap
         self.curvature_batches = int(curvature_batches)
         self.curvature_samples = curvature_samples
         self.hutchinson_probes = int(hutchinson_probes)
@@ -634,6 +638,8 @@ class CurvatureGrowth:
             for j in range(i + self.min_layer_gap, L):
                 if self.max_layer_gap is not None and j - i > self.max_layer_gap:
                     break
+                if self.exact_layer_gap is not None and j - i != self.exact_layer_gap:
+                    continue
                 if kinds[i] != kinds[j]:
                     continue
                 si, sj = shapes[names[i]], shapes[names[j]]
